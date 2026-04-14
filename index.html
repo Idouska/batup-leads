@@ -575,11 +575,24 @@ tbody tr:hover .row-actions{opacity:1}
         </div>
       </div>
       <div class="set-section">
+        <div class="set-title">Données sauvegardées</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div>
+            <div style="font-size:13px;font-weight:500" id="storage-info">Chargement...</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">Sauvegardés dans ton navigateur</div>
+          </div>
+          <button class="btn-s" onclick="clearStorage()" style="color:var(--red);border-color:var(--red)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Effacer les données
+          </button>
+        </div>
+      </div>
+      <div class="set-section">
         <div class="set-title">À propos</div>
         <div style="font-size:13px;color:var(--muted);line-height:1.7">
           BatUp Leads — Outil de prospection BTP<br>
           Données extraites via Google Places API<br>
-          Version 1.0 — Usage interne Batup
+          Version 1.1 — Usage interne Batup
         </div>
       </div>
     </div>
@@ -880,6 +893,9 @@ function finishSearch(leads, metier, ville){
   renderTable(allLeads, 'tbody2');
   document.getElementById('camp-target-all').textContent = 'Tous les leads (' + leads.length + ')';
 
+  // Sauvegarde dans localStorage
+  saveToStorage();
+
   if(leads.length === 0){
     showToast('Aucun résultat pour cette recherche','#D97706');
   } else {
@@ -1097,6 +1113,7 @@ function changeStatus(){
   showToast('Statut → '+sl,'#16A34A');
   renderTable(filteredLeads,'tbody');
   renderTable(allLeads,'tbody2');
+  saveToStorage();
   closeModal('modal-lead');
 }
 
@@ -1169,6 +1186,10 @@ function goTo(pageId,btn){
   var tb=document.getElementById('tb-title');
   if(tb)tb.textContent=pageTitles[pageId]||'';
   if(pageId==='page-leads') renderTable(allLeads,'tbody2');
+  if(pageId==='page-settings'){
+    var si=document.getElementById('storage-info');
+    if(si) si.textContent = allLeads.length + ' leads sauvegardés · ' + history.length + ' recherches';
+  }
   closeSB();
 }
 
@@ -1180,6 +1201,74 @@ function toggleSwitch(id){
 function openSB(){document.getElementById('sidebar').classList.add('open');document.getElementById('mob-overlay').classList.add('show');}
 function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('mob-overlay').classList.remove('show');}
 
+
+// =============================================
+// PERSISTANCE LOCALSTORAGE
+// =============================================
+function saveToStorage(){
+  try {
+    localStorage.setItem('batup_leads', JSON.stringify(allLeads));
+    localStorage.setItem('batup_history', JSON.stringify(history));
+    localStorage.setItem('batup_credits', credits);
+  } catch(e){}
+}
+
+function loadFromStorage(){
+  try {
+    var savedLeads = localStorage.getItem('batup_leads');
+    var savedHistory = localStorage.getItem('batup_history');
+    var savedCredits = localStorage.getItem('batup_credits');
+    if(savedLeads){
+      allLeads = JSON.parse(savedLeads);
+      filteredLeads = allLeads.slice();
+      document.getElementById('stat-total').textContent = allLeads.length;
+      var emails = allLeads.filter(function(l){return l.email;}).length;
+      var sites = allLeads.filter(function(l){return l.site;}).length;
+      var ratings = allLeads.filter(function(l){return l.rating;});
+      var avgRating = ratings.length ? (ratings.reduce(function(a,b){return a+(b.rating||0);},0)/ratings.length).toFixed(1) : '—';
+      document.getElementById('stat-emails').textContent = emails;
+      document.getElementById('stat-email-pct').textContent = allLeads.length ? Math.round(emails/allLeads.length*100)+'% de taux' : '—';
+      document.getElementById('stat-sites').textContent = sites;
+      document.getElementById('stat-site-pct').textContent = allLeads.length ? Math.round(sites/allLeads.length*100)+'% de taux' : '—';
+      document.getElementById('stat-rating').textContent = avgRating;
+      document.getElementById('sb-leads-count').textContent = allLeads.length;
+      document.getElementById('all-leads-count').textContent = allLeads.length;
+      document.getElementById('camp-target-all').textContent = 'Tous les leads (' + allLeads.length + ')';
+      renderTable(filteredLeads, 'tbody');
+      renderTable(allLeads, 'tbody2');
+    }
+    if(savedHistory){
+      history = JSON.parse(savedHistory);
+      renderHistory();
+    }
+    if(savedCredits){
+      credits = parseInt(savedCredits);
+      document.getElementById('tb-credits-val').textContent = credits;
+      document.getElementById('sb-credits').textContent = credits + ' crédits';
+    }
+  } catch(e){}
+}
+
+function clearStorage(){
+  if(!confirm('Supprimer tous les leads sauvegardés ?')) return;
+  localStorage.removeItem('batup_leads');
+  localStorage.removeItem('batup_history');
+  allLeads = [];
+  filteredLeads = [];
+  history = [];
+  currentPage = 1;
+  renderTable([], 'tbody');
+  renderTable([], 'tbody2');
+  renderHistory();
+  document.getElementById('stat-total').textContent = '0';
+  document.getElementById('stat-emails').textContent = '0';
+  document.getElementById('stat-sites').textContent = '0';
+  document.getElementById('stat-rating').textContent = '—';
+  document.getElementById('sb-leads-count').textContent = '0';
+  showToast('Données effacées','#D97706');
+  saveToStorage();
+}
+
 // Init
 document.getElementById('tb-credits-val').textContent = credits;
 document.getElementById('sb-credits').textContent = credits + ' crédits';
@@ -1190,8 +1279,7 @@ if(savedKey){
   document.getElementById('key-status').textContent = 'Clé sauvegardée.';
   document.getElementById('key-status').style.color = 'var(--grn)';
 }
-renderTable([],'tbody');
-renderTable([],'tbody2');
+loadFromStorage();
 </script>
 </body>
 </html>
