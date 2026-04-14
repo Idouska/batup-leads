@@ -4,13 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BatUp Leads — Prospection BTP</title>
+<script>
+  // ============================================
+  // REMPLACE CES 3 VALEURS PAR LES TIENNES
+  // ============================================
+  var GOOGLE_API_KEY = "AIzaSy_REMPLACE_PAR_TA_CLE_GOOGLE";
+  var SUPABASE_URL   = "https://REMPLACE.supabase.co";
+  var SUPABASE_KEY   = "sb_publishable_REMPLACE_PAR_TA_CLE";
+  // ============================================
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --black:#0C0C0C;--dark:#111827;
   --ind:#6366F1;--ind-d:#4338CA;--ind-l:#EEF2FF;
-  --yel:#FBBF24;--yel-d:#D97706;
-  --grn:#16A34A;--grn-l:#DCFCE7;
+  --yel:#FBBF24;--grn:#16A34A;--grn-l:#DCFCE7;
   --red:#DC2626;--red-l:#FEE2E2;
   --amb:#D97706;--amb-l:#FEF3C7;
   --border:#E5E7EB;--gray:#F3F4F6;--gray2:#F8FAFC;
@@ -18,8 +26,6 @@
   --surface:#fff;
 }
 html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--gray2);color:var(--text);font-size:14px}
-
-/* LAYOUT */
 .app{display:flex;height:100vh;overflow:hidden}
 
 /* SIDEBAR */
@@ -44,24 +50,19 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sa
 
 /* MAIN */
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
-
-/* TOPBAR */
 .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 22px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .tb-title{font-size:15px;font-weight:600}
 .tb-right{display:flex;align-items:center;gap:10px}
 .tb-credits{display:flex;align-items:center;gap:6px;background:var(--ind-l);color:var(--ind);font-size:12px;font-weight:600;padding:6px 12px;border-radius:20px;cursor:pointer}
 .tb-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .15s}
 .tb-btn:hover{background:var(--gray);color:var(--text)}
-.tb-notif-dot{width:7px;height:7px;background:var(--red);border-radius:50%;position:absolute;top:8px;right:8px}
-
-/* PAGES */
 .pages{flex:1;overflow-y:auto}
 .page{display:none;padding:22px}
 .page.active{display:block}
 
 /* STATS */
 .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
-.sc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;position:relative;overflow:hidden;cursor:default}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;position:relative;overflow:hidden}
 .sc::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
 .sc.ind::after{background:var(--ind)}
 .sc.yel::after{background:var(--yel)}
@@ -70,11 +71,10 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sa
 .sc-label{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:6px}
 .sc-val{font-size:24px;font-weight:700;color:var(--text);margin-bottom:4px}
 .sc-delta{font-size:11px;color:var(--grn)}
-.sc-delta.down{color:var(--red)}
 
-/* SEARCH PANEL */
+/* SEARCH */
 .sp{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px}
-.sp-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:16px;color:var(--text)}
+.sp-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:16px}
 .sp-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end}
 .fg{display:flex;flex-direction:column;gap:5px}
 .fg label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -83,17 +83,22 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sa
 .fg select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;appearance:none;padding-right:28px}
 .btn-search{background:var(--ind);color:#fff;border:none;padding:0 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;font-family:inherit;height:40px;transition:background .15s}
 .btn-search:hover{background:var(--ind-d)}
+.btn-search:disabled{opacity:.6;cursor:not-allowed}
 
 /* PROGRESS */
 .prog-wrap{display:none;margin-top:16px}
 .prog-wrap.show{display:block}
 .prog-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}
 .prog-track{background:var(--gray);height:8px;border-radius:4px;overflow:hidden}
-.prog-fill{background:linear-gradient(90deg,var(--ind),#818CF8);height:100%;width:0%;border-radius:4px;transition:width .25s}
+.prog-fill{background:linear-gradient(90deg,var(--ind),#818CF8);height:100%;width:0%;border-radius:4px;transition:width .3s}
 .prog-steps{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .prog-step{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--gray);color:var(--subtle);transition:all .3s}
 .prog-step.done{background:var(--grn-l);color:var(--grn)}
 .prog-step.current{background:var(--ind-l);color:var(--ind);font-weight:500}
+
+/* ERROR BOX */
+.error-box{display:none;background:var(--red-l);border:1px solid #FCA5A5;border-radius:8px;padding:12px 14px;margin-top:12px;font-size:13px;color:var(--red)}
+.error-box.show{display:block}
 
 /* RESULTS */
 .res-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
@@ -105,8 +110,6 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sa
 .btn-s svg{width:13px;height:13px}
 .btn-s.prim{background:var(--ind);color:#fff;border-color:var(--ind)}
 .btn-s.prim:hover{background:var(--ind-d)}
-
-/* FILTERS */
 .fbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .fb{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:all .15s;font-family:inherit}
 .fb:hover{border-color:var(--ind);color:var(--ind)}
@@ -117,8 +120,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sa
 .ts{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 thead{background:#F8FAFC}
-th{text-align:left;font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
-th:hover{color:var(--text)}
+th{text-align:left;font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
 th input[type=checkbox],td input[type=checkbox]{accent-color:var(--ind);width:14px;height:14px;cursor:pointer}
 td{padding:12px 14px;border-bottom:1px solid #F3F4F6;vertical-align:middle}
 tr:last-child td{border-bottom:none}
@@ -155,31 +157,30 @@ tbody tr:hover .row-actions{opacity:1}
 /* MODAL */
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:20px}
 .modal-bg.open{display:flex}
-.modal{background:var(--surface);border-radius:16px;padding:24px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.modal{background:var(--surface);border-radius:16px;padding:24px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
 .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .modal-title{font-size:16px;font-weight:600}
-.modal-close{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:18px;line-height:1}
+.modal-close{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;font-family:inherit}
 .modal-close:hover{background:var(--gray)}
-.modal-field{margin-bottom:14px}
-.modal-field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
-.modal-field input,.modal-field textarea,.modal-field select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);font-family:inherit}
-.modal-field input:focus,.modal-field textarea:focus{outline:none;border-color:var(--ind)}
-.modal-field textarea{resize:vertical;min-height:80px}
+.mf{margin-bottom:14px}
+.mf label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.mf input,.mf textarea,.mf select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);font-family:inherit}
+.mf input:focus,.mf textarea:focus{outline:none;border-color:var(--ind)}
+.mf textarea{resize:vertical;min-height:80px}
 .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .btn-cancel{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:9px 18px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit}
 .btn-cancel:hover{background:var(--gray)}
 .btn-confirm{background:var(--ind);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
 .btn-confirm:hover{background:var(--ind-d)}
 .btn-confirm.grn{background:var(--grn)}
-.btn-confirm.grn:hover{background:#15803D}
 
-/* LEAD DETAIL */
+/* DETAIL */
 .detail-header{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:16px}
 .detail-avatar{width:48px;height:48px;border-radius:12px;background:var(--ind-l);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--ind);flex-shrink:0}
-.detail-name{font-size:18px;font-weight:700}
+.detail-name{font-size:17px;font-weight:700}
 .detail-sub{font-size:13px;color:var(--muted);margin-top:2px}
-.detail-row{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start}
-.detail-label{font-size:12px;font-weight:600;color:var(--muted);min-width:80px;padding-top:1px}
+.detail-row{display:flex;gap:8px;margin-bottom:10px;align-items:flex-start}
+.detail-label{font-size:12px;font-weight:600;color:var(--muted);min-width:90px;padding-top:1px}
 .detail-val{font-size:13px;color:var(--text)}
 .detail-val a{color:var(--ind);text-decoration:none}
 .detail-val a:hover{text-decoration:underline}
@@ -192,31 +193,39 @@ tbody tr:hover .row-actions{opacity:1}
 .da-site{background:var(--gray);color:var(--text);border:1px solid var(--border)}
 .da-site:hover{background:var(--border)}
 .da-status{background:var(--amb-l);color:var(--amb);border:1px solid #FDE68A}
-.da-status:hover{background:#FEF3C7}
 
-/* NOTIF TOAST */
-.toast{position:fixed;bottom:20px;right:20px;background:var(--dark);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:300;transform:translateY(60px);opacity:0;transition:all .3s;max-width:300px;display:flex;align-items:center;gap:8px}
+/* RATING STARS */
+.stars{color:#FBBF24;font-size:12px}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--dark);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:300;transform:translateY(60px);opacity:0;transition:all .3s;max-width:320px;display:flex;align-items:center;gap:8px}
 .toast.show{transform:translateY(0);opacity:1}
 .toast-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 
-/* CAMPAGNE PAGE */
-.camp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
-.camp-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:all .2s}
-.camp-card:hover{border-color:var(--ind);box-shadow:0 0 0 3px rgba(99,102,241,.08)}
-.camp-card-title{font-size:14px;font-weight:600;margin-bottom:4px}
-.camp-card-sub{font-size:12px;color:var(--muted);line-height:1.5}
-.camp-card-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
-.camp-card-icon.ind{background:var(--ind-l)}
-.camp-card-icon.yel{background:var(--amb-l)}
-.camp-card-icon.grn{background:var(--grn-l)}
-.camp-card-icon.red{background:var(--red-l)}
-.camp-card-icon svg{width:18px;height:18px}
-.camp-card-icon.ind svg{color:var(--ind)}
-.camp-card-icon.yel svg{color:var(--amb)}
-.camp-card-icon.grn svg{color:var(--grn)}
-.camp-card-icon.red svg{color:var(--red)}
+/* SETTINGS */
+.set-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.set-title{font-size:14px;font-weight:600;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F3F4F6}
+.set-row:last-child{border-bottom:none}
+.sr-title{font-size:13px;font-weight:500}
+.sr-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.toggle{width:40px;height:22px;border-radius:11px;background:var(--border);cursor:pointer;position:relative;transition:background .2s;border:none;flex-shrink:0}
+.toggle.on{background:var(--ind)}
+.toggle::after{content:'';width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:left .2s}
+.toggle.on::after{left:21px}
+.api-input-row{display:flex;gap:8px;margin-top:8px}
+.api-input-row input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:monospace;background:#F8FAFC;color:var(--text)}
+.api-input-row button{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.api-input-row button:hover{border-color:var(--ind);color:var(--ind)}
 
-/* HISTORIQUE */
+/* MOBILE */
+.mobile-bar{display:none;background:var(--black);padding:10px 14px;align-items:center;justify-content:space-between;flex-shrink:0}
+.burger{width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.burger span{display:block;width:16px;height:1.5px;background:#fff;border-radius:2px}
+.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45}
+.mob-overlay.show{display:block}
+
+/* HIST */
 .hist-list{display:flex;flex-direction:column;gap:10px}
 .hist-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .15s}
 .hist-item:hover{border-color:var(--ind)}
@@ -229,28 +238,22 @@ tbody tr:hover .row-actions{opacity:1}
 .hist-count{font-size:13px;font-weight:600;color:var(--ind)}
 .hist-date{font-size:11px;color:var(--subtle)}
 
-/* SETTINGS */
-.set-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
-.set-title{font-size:14px;font-weight:600;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
-.set-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F3F4F6}
-.set-row:last-child{border-bottom:none}
-.set-row-left .sr-title{font-size:13px;font-weight:500}
-.set-row-left .sr-sub{font-size:12px;color:var(--muted);margin-top:1px}
-.toggle{width:40px;height:22px;border-radius:11px;background:var(--border);cursor:pointer;position:relative;transition:background .2s;border:none;flex-shrink:0}
-.toggle.on{background:var(--ind)}
-.toggle::after{content:'';width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:left .2s}
-.toggle.on::after{left:21px}
-.api-key-row{display:flex;gap:8px;margin-top:8px}
-.api-key-row input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:monospace;background:#F8FAFC}
-.api-key-row button{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:12px;cursor:pointer;font-family:inherit}
-.api-key-row button:hover{border-color:var(--ind);color:var(--ind)}
-
-/* MOBILE */
-.mobile-bar{display:none;background:var(--black);padding:10px 14px;align-items:center;justify-content:space-between;flex-shrink:0}
-.burger{width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
-.burger span{display:block;width:16px;height:1.5px;background:#fff;border-radius:2px}
-.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45}
-.mob-overlay.show{display:block}
+/* CAMP */
+.camp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.camp-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:all .2s}
+.camp-card:hover{border-color:var(--ind);box-shadow:0 0 0 3px rgba(99,102,241,.08)}
+.camp-card-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.camp-card-sub{font-size:12px;color:var(--muted);line-height:1.5}
+.camp-card-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.camp-card-icon svg{width:18px;height:18px}
+.camp-card-icon.ind{background:var(--ind-l)}
+.camp-card-icon.ind svg{color:var(--ind)}
+.camp-card-icon.yel{background:var(--amb-l)}
+.camp-card-icon.yel svg{color:var(--amb)}
+.camp-card-icon.grn{background:var(--grn-l)}
+.camp-card-icon.grn svg{color:var(--grn)}
+.camp-card-icon.red{background:var(--red-l)}
+.camp-card-icon.red svg{color:var(--red)}
 
 @media(max-width:900px){
   .stats-row{grid-template-columns:1fr 1fr}
@@ -271,10 +274,6 @@ tbody tr:hover .row-actions{opacity:1}
   .page{padding:14px}
   .res-head{flex-direction:column;align-items:flex-start}
 }
-@media(max-width:400px){
-  .sc-val{font-size:20px}
-  .modal{padding:18px}
-}
 </style>
 </head>
 <body>
@@ -282,7 +281,6 @@ tbody tr:hover .row-actions{opacity:1}
 
 <div class="app">
 
-<!-- SIDEBAR -->
 <aside class="sidebar" id="sidebar">
   <div class="sb-logo">
     <img src="https://d1yei2z3i6k35z.cloudfront.net/12292522/69c1b5b8c7d941.09958991_logobatup.png" alt="BatUp">
@@ -297,21 +295,16 @@ tbody tr:hover .row-actions{opacity:1}
     <button class="sb-item" onclick="goTo('page-leads',this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       Mes leads
-      <span class="sb-count">24</span>
+      <span class="sb-count" id="sb-leads-count">0</span>
     </button>
     <button class="sb-item" onclick="goTo('page-camp',this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-      Campagnes email
-      <span class="sb-count">3</span>
+      Campagnes
     </button>
     <div class="sb-section">Données</div>
     <button class="sb-item" onclick="goTo('page-hist',this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       Historique
-    </button>
-    <button class="sb-item" onclick="goTo('page-stats',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      Statistiques
     </button>
     <div class="sb-section">Compte</div>
     <button class="sb-item" onclick="goTo('page-settings',this)">
@@ -324,13 +317,12 @@ tbody tr:hover .row-actions{opacity:1}
       <div class="sb-avatar">AB</div>
       <div>
         <div class="sb-uname">Atlas Batup</div>
-        <div class="sb-uplan">500 crédits restants</div>
+        <div class="sb-uplan" id="sb-credits">— crédits</div>
       </div>
     </div>
   </div>
 </aside>
 
-<!-- MAIN -->
 <div class="main">
   <div class="mobile-bar">
     <button class="burger" onclick="openSB()"><span></span><span></span><span></span></button>
@@ -341,15 +333,12 @@ tbody tr:hover .row-actions{opacity:1}
   <div class="topbar">
     <div class="tb-title" id="tb-title">Recherche de leads BTP</div>
     <div class="tb-right">
-      <button class="tb-btn" onclick="showToast('Aucune nouvelle notification','#16A34A')" title="Notifications" style="position:relative">
+      <button class="tb-btn" onclick="showToast('Aucune nouvelle notification','#16A34A')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       </button>
-      <button class="tb-btn" onclick="openModal('modal-credits')" title="Crédits">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      </button>
-      <div class="tb-credits" onclick="openModal('modal-credits')">
+      <div class="tb-credits" onclick="goTo('page-settings',document.querySelector('.sb-item:last-child'))">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        500 crédits
+        <span id="tb-credits-val">—</span> crédits
       </div>
     </div>
   </div>
@@ -359,46 +348,47 @@ tbody tr:hover .row-actions{opacity:1}
     <!-- PAGE SEARCH -->
     <div class="page active" id="page-search">
       <div class="stats-row">
-        <div class="sc ind"><div class="sc-label">Leads extraits</div><div class="sc-val" id="s-total">1 247</div><div class="sc-delta">↑ +84 cette semaine</div></div>
-        <div class="sc yel"><div class="sc-label">Emails trouvés</div><div class="sc-val" id="s-emails">743</div><div class="sc-delta">59% de taux</div></div>
-        <div class="sc grn"><div class="sc-label">Contactés</div><div class="sc-val">312</div><div class="sc-delta">↑ +28 ce mois</div></div>
-        <div class="sc red"><div class="sc-label">Convertis clients</div><div class="sc-val">18</div><div class="sc-delta">5,8% de conversion</div></div>
+        <div class="sc ind"><div class="sc-label">Leads extraits</div><div class="sc-val" id="stat-total">0</div><div class="sc-delta">Session actuelle</div></div>
+        <div class="sc yel"><div class="sc-label">Emails trouvés</div><div class="sc-val" id="stat-emails">0</div><div class="sc-delta" id="stat-email-pct">—</div></div>
+        <div class="sc grn"><div class="sc-label">Avec site web</div><div class="sc-val" id="stat-sites">0</div><div class="sc-delta" id="stat-site-pct">—</div></div>
+        <div class="sc red"><div class="sc-label">Note moyenne</div><div class="sc-val" id="stat-rating">—</div><div class="sc-delta">sur Google</div></div>
       </div>
 
       <div class="sp">
         <div class="sp-title">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ind)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          Nouvelle recherche
+          Recherche Google Maps
         </div>
         <div class="sp-grid">
           <div class="fg">
             <label>Métier BTP</label>
             <select id="f-metier">
-              <option>Tous les métiers</option>
-              <option selected>Plombier</option>
-              <option>Électricien</option>
-              <option>Maçon</option>
-              <option>Couvreur</option>
-              <option>Carreleur</option>
-              <option>Peintre en bâtiment</option>
-              <option>Menuisier</option>
-              <option>Chauffagiste</option>
-              <option>Charpentier</option>
-              <option>Plaquiste</option>
+              <option value="plombier">Plombier</option>
+              <option value="electricien">Électricien</option>
+              <option value="macon">Maçon</option>
+              <option value="couvreur">Couvreur</option>
+              <option value="carreleur">Carreleur</option>
+              <option value="peintre batiment">Peintre en bâtiment</option>
+              <option value="menuisier">Menuisier</option>
+              <option value="chauffagiste">Chauffagiste</option>
+              <option value="charpentier">Charpentier</option>
+              <option value="plaquiste">Plaquiste</option>
+              <option value="serrurier">Serrurier</option>
+              <option value="entreprise BTP">Entreprise BTP</option>
             </select>
           </div>
           <div class="fg">
-            <label>Ville / Région</label>
+            <label>Ville</label>
             <input type="text" id="f-ville" value="Paris" placeholder="ex: Paris, Lyon, Marseille...">
           </div>
           <div class="fg">
             <label>Rayon</label>
             <select id="f-rayon">
-              <option>5 km</option>
-              <option selected>10 km</option>
-              <option>25 km</option>
-              <option>50 km</option>
-              <option>100 km</option>
+              <option value="2000">2 km</option>
+              <option value="5000" selected>5 km</option>
+              <option value="10000">10 km</option>
+              <option value="25000">25 km</option>
+              <option value="50000">50 km</option>
             </select>
           </div>
           <div class="fg">
@@ -409,6 +399,7 @@ tbody tr:hover .row-actions{opacity:1}
             </button>
           </div>
         </div>
+
         <div class="prog-wrap" id="prog-wrap">
           <div class="prog-top">
             <span id="prog-label">Initialisation...</span>
@@ -418,15 +409,16 @@ tbody tr:hover .row-actions{opacity:1}
           <div class="prog-steps">
             <span class="prog-step" id="ps-1">Google Maps</span>
             <span class="prog-step" id="ps-2">Extraction fiches</span>
-            <span class="prog-step" id="ps-3">Analyse sites web</span>
-            <span class="prog-step" id="ps-4">Récupération emails</span>
-            <span class="prog-step" id="ps-5">Finalisation</span>
+            <span class="prog-step" id="ps-3">Récupération détails</span>
+            <span class="prog-step" id="ps-4">Finalisation</span>
           </div>
         </div>
+
+        <div class="error-box" id="error-box"></div>
       </div>
 
       <div class="res-head">
-        <div class="res-title">Résultats <span class="res-count" id="res-count">24 leads</span></div>
+        <div class="res-title">Résultats <span class="res-count" id="res-count">0 leads</span></div>
         <div class="res-actions">
           <button class="btn-s" onclick="exportCSV()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -440,11 +432,10 @@ tbody tr:hover .row-actions{opacity:1}
       </div>
 
       <div class="fbar">
-        <button class="fb active" onclick="filterBy('all',this)">Tous (24)</button>
-        <button class="fb" onclick="filterBy('email',this)">Avec email (14)</button>
-        <button class="fb" onclick="filterBy('new',this)">Nouveaux (18)</button>
-        <button class="fb" onclick="filterBy('contact',this)">Contactés (4)</button>
-        <button class="fb" onclick="filterBy('client',this)">Clients (2)</button>
+        <button class="fb active" onclick="filterBy('all',this)">Tous</button>
+        <button class="fb" onclick="filterBy('email',this)">Avec email</button>
+        <button class="fb" onclick="filterBy('site',this)">Avec site web</button>
+        <button class="fb" onclick="filterBy('phone',this)">Avec téléphone</button>
       </div>
 
       <div class="tw">
@@ -453,12 +444,12 @@ tbody tr:hover .row-actions{opacity:1}
             <thead>
               <tr>
                 <th><input type="checkbox" id="chk-all" onchange="selectAll(this)"></th>
-                <th onclick="sortTable('name')">Entreprise ↕</th>
+                <th>Entreprise</th>
                 <th>Secteur</th>
-                <th onclick="sortTable('email')">Email ↕</th>
                 <th>Téléphone</th>
                 <th>Site web</th>
-                <th>Ville</th>
+                <th>Adresse</th>
+                <th>Note</th>
                 <th>Statut</th>
                 <th></th>
               </tr>
@@ -467,7 +458,7 @@ tbody tr:hover .row-actions{opacity:1}
           </table>
         </div>
         <div class="pag">
-          <div class="pag-info" id="pag-info">1–10 sur 24 résultats</div>
+          <div class="pag-info" id="pag-info">Aucun résultat</div>
           <div class="pag-btns" id="pag-btns"></div>
         </div>
       </div>
@@ -476,7 +467,7 @@ tbody tr:hover .row-actions{opacity:1}
     <!-- PAGE LEADS -->
     <div class="page" id="page-leads">
       <div class="res-head">
-        <div class="res-title">Tous mes leads <span class="res-count">24</span></div>
+        <div class="res-title">Tous mes leads <span class="res-count" id="all-leads-count">0</span></div>
         <div class="res-actions">
           <button class="btn-s" onclick="exportCSV()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -485,21 +476,26 @@ tbody tr:hover .row-actions{opacity:1}
         </div>
       </div>
       <div class="fbar">
-        <button class="fb active" onclick="filterBy('all',this)">Tous (24)</button>
-        <button class="fb" onclick="filterBy('new',this)">Nouveaux (18)</button>
-        <button class="fb" onclick="filterBy('contact',this)">Contactés (4)</button>
-        <button class="fb" onclick="filterBy('client',this)">Clients (2)</button>
+        <button class="fb active" onclick="filterBy2('all',this)">Tous</button>
+        <button class="fb" onclick="filterBy2('new',this)">Nouveaux</button>
+        <button class="fb" onclick="filterBy2('contact',this)">Contactés</button>
+        <button class="fb" onclick="filterBy2('client',this)">Clients</button>
       </div>
       <div class="tw">
-        <div class="ts"><table><thead><tr><th><input type="checkbox" onchange="selectAll(this)"></th><th>Entreprise</th><th>Secteur</th><th>Email</th><th>Téléphone</th><th>Ville</th><th>Statut</th><th></th></tr></thead><tbody id="tbody2"></tbody></table></div>
-        <div class="pag"><div class="pag-info">24 leads au total</div><div class="pag-btns"><button class="pb active">1</button><button class="pb">2</button><button class="pb">3</button></div></div>
+        <div class="ts">
+          <table>
+            <thead><tr><th><input type="checkbox" onchange="selectAll(this)"></th><th>Entreprise</th><th>Secteur</th><th>Téléphone</th><th>Adresse</th><th>Note</th><th>Statut</th><th></th></tr></thead>
+            <tbody id="tbody2"></tbody>
+          </table>
+        </div>
+        <div class="pag"><div class="pag-info" id="pag-info2">—</div></div>
       </div>
     </div>
 
     <!-- PAGE CAMPAGNES -->
     <div class="page" id="page-camp">
       <div class="res-head">
-        <div class="res-title">Campagnes email <span class="res-count">3 actives</span></div>
+        <div class="res-title">Campagnes email</div>
         <div class="res-actions">
           <button class="btn-s prim" onclick="openModal('modal-campaign')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -518,15 +514,10 @@ tbody tr:hover .row-actions{opacity:1}
           <div class="camp-card-title">Électriciens IDF</div>
           <div class="camp-card-sub">183 envois · 28 ouvertures · 15,3% taux ouverture</div>
         </div>
-        <div class="camp-card" onclick="showToast('Campagne Maçons Lyon — 94 envois, 11 ouvertures (11,7%)','#6366F1')">
-          <div class="camp-card-icon grn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
-          <div class="camp-card-title">Maçons Lyon</div>
-          <div class="camp-card-sub">94 envois · 11 ouvertures · 11,7% taux ouverture</div>
-        </div>
         <div class="camp-card" onclick="openModal('modal-campaign')">
-          <div class="camp-card-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          <div class="camp-card-icon grn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
           <div class="camp-card-title">Créer une campagne</div>
-          <div class="camp-card-sub">Lancer une nouvelle séquence d'emails vers tes leads</div>
+          <div class="camp-card-sub">Lancer une nouvelle séquence d'emails vers tes leads BTP</div>
         </div>
       </div>
     </div>
@@ -534,80 +525,46 @@ tbody tr:hover .row-actions{opacity:1}
     <!-- PAGE HISTORIQUE -->
     <div class="page" id="page-hist">
       <div class="res-head"><div class="res-title">Historique des recherches</div></div>
-      <div class="hist-list">
-        <div class="hist-item" onclick="showToast('Recherche chargée : Plombiers Paris 10km — 24 leads','#6366F1')">
-          <div class="hist-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
-          <div class="hist-info"><div class="hist-title">Plombiers — Paris, 10km</div><div class="hist-sub">24 leads · 14 emails trouvés</div></div>
-          <div class="hist-right"><div class="hist-count">24 leads</div><div class="hist-date">Aujourd'hui 17:06</div></div>
-        </div>
-        <div class="hist-item" onclick="showToast('Recherche chargée : Électriciens Lyon 25km — 38 leads','#6366F1')">
-          <div class="hist-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
-          <div class="hist-info"><div class="hist-title">Électriciens — Lyon, 25km</div><div class="hist-sub">38 leads · 22 emails trouvés</div></div>
-          <div class="hist-right"><div class="hist-count">38 leads</div><div class="hist-date">Hier 14:32</div></div>
-        </div>
-        <div class="hist-item" onclick="showToast('Recherche chargée : Maçons Marseille 50km — 51 leads','#6366F1')">
-          <div class="hist-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
-          <div class="hist-info"><div class="hist-title">Maçons — Marseille, 50km</div><div class="hist-sub">51 leads · 29 emails trouvés</div></div>
-          <div class="hist-right"><div class="hist-count">51 leads</div><div class="hist-date">12 avr. 09:15</div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- PAGE STATS -->
-    <div class="page" id="page-stats">
-      <div class="stats-row">
-        <div class="sc ind"><div class="sc-label">Total leads</div><div class="sc-val">1 247</div><div class="sc-delta">↑ +12% ce mois</div></div>
-        <div class="sc yel"><div class="sc-label">Taux email</div><div class="sc-val">59%</div><div class="sc-delta">↑ +3pts</div></div>
-        <div class="sc grn"><div class="sc-label">Taux ouverture</div><div class="sc-val">13,2%</div><div class="sc-delta">Moyenne campagnes</div></div>
-        <div class="sc red"><div class="sc-label">Coût / lead</div><div class="sc-val">0,014€</div><div class="sc-delta">Via Google API</div></div>
-      </div>
-      <div class="sp" style="padding:20px">
-        <div class="sp-title">Répartition par secteur</div>
-        <div id="chart-bars" style="margin-top:14px"></div>
+      <div class="hist-list" id="hist-list">
+        <div style="padding:40px;text-align:center;color:var(--muted);font-size:13px">Aucune recherche effectuée pour le moment.</div>
       </div>
     </div>
 
     <!-- PAGE SETTINGS -->
     <div class="page" id="page-settings">
       <div class="set-section">
-        <div class="set-title">Clés API</div>
-        <div style="margin-bottom:12px">
-          <div style="font-size:13px;font-weight:500;margin-bottom:6px">Google Places API</div>
-          <div class="api-key-row">
-            <input type="password" value="AIzaSyBxxxxxxxxxxxxxxxxxxxxx" id="api-google">
-            <button onclick="toggleKey('api-google',this)">Afficher</button>
-            <button onclick="showToast('Clé API Google sauvegardée','#16A34A')">Sauvegarder</button>
-          </div>
+        <div class="set-title">Clé API Google Places</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.6">
+          Nécessaire pour extraire les entreprises depuis Google Maps. Obtiens ta clé sur <a href="https://console.cloud.google.com" target="_blank" style="color:var(--ind)">console.cloud.google.com</a>
         </div>
-        <div>
-          <div style="font-size:13px;font-weight:500;margin-bottom:6px">SMTP / Email</div>
-          <div class="api-key-row">
-            <input type="password" value="smtp.batup.fr:587" id="api-smtp">
-            <button onclick="toggleKey('api-smtp',this)">Afficher</button>
-            <button onclick="showToast('Config SMTP sauvegardée','#16A34A')">Sauvegarder</button>
-          </div>
+        <div class="api-input-row">
+          <input type="password" id="input-google-key" placeholder="AIzaSy..." value="">
+          <button onclick="toggleKey('input-google-key',this)">Afficher</button>
+          <button onclick="saveGoogleKey()">Sauvegarder</button>
         </div>
+        <div id="key-status" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
       </div>
       <div class="set-section">
         <div class="set-title">Préférences</div>
         <div class="set-row">
-          <div class="set-row-left"><div class="sr-title">Extraction email automatique</div><div class="sr-sub">Visite chaque site web pour trouver l'email</div></div>
+          <div><div class="sr-title">Sauvegarde automatique des leads</div><div class="sr-sub">Enregistre chaque résultat dans l'historique</div></div>
           <button class="toggle on" id="t1" onclick="toggleSwitch('t1')"></button>
         </div>
         <div class="set-row">
-          <div class="set-row-left"><div class="sr-title">Déduplication automatique</div><div class="sr-sub">Évite les doublons dans la base</div></div>
+          <div><div class="sr-title">Déduplication</div><div class="sr-sub">Évite les doublons dans la base</div></div>
           <button class="toggle on" id="t2" onclick="toggleSwitch('t2')"></button>
         </div>
         <div class="set-row">
-          <div class="set-row-left"><div class="sr-title">Notifications email</div><div class="sr-sub">Alerte quand une recherche est terminée</div></div>
+          <div><div class="sr-title">Notifications</div><div class="sr-sub">Alerte quand une recherche est terminée</div></div>
           <button class="toggle" id="t3" onclick="toggleSwitch('t3')"></button>
         </div>
       </div>
       <div class="set-section">
-        <div class="set-title">Crédits</div>
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-          <div><div style="font-size:24px;font-weight:700;color:var(--ind)">500</div><div style="font-size:12px;color:var(--muted)">crédits restants (1 crédit = 1 lead extrait)</div></div>
-          <button class="btn-s prim" onclick="openModal('modal-credits')">Acheter des crédits</button>
+        <div class="set-title">À propos</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7">
+          BatUp Leads — Outil de prospection BTP<br>
+          Données extraites via Google Places API<br>
+          Version 1.0 — Usage interne Batup
         </div>
       </div>
     </div>
@@ -624,29 +581,29 @@ tbody tr:hover .row-actions{opacity:1}
       <button class="modal-close" onclick="closeModal('modal-lead')">×</button>
     </div>
     <div class="detail-header">
-      <div class="detail-avatar" id="dl-avatar">PD</div>
+      <div class="detail-avatar" id="dl-avatar">??</div>
       <div>
-        <div class="detail-name" id="dl-name">Plomberie Dupont</div>
-        <div class="detail-sub" id="dl-sector">Plomberie · Paris 11e</div>
+        <div class="detail-name" id="dl-name">—</div>
+        <div class="detail-sub" id="dl-sub">—</div>
       </div>
     </div>
-    <div class="detail-row"><div class="detail-label">Email</div><div class="detail-val" id="dl-email"><a href="#">contact@plomberie-dupont.fr</a></div></div>
-    <div class="detail-row"><div class="detail-label">Téléphone</div><div class="detail-val" id="dl-tel">01 42 33 44 55</div></div>
-    <div class="detail-row"><div class="detail-label">Site web</div><div class="detail-val" id="dl-site"><a href="#" target="_blank">plomberie-dupont.fr</a></div></div>
-    <div class="detail-row"><div class="detail-label">Adresse</div><div class="detail-val" id="dl-city">Paris 11e</div></div>
-    <div class="detail-row"><div class="detail-label">Statut</div><div class="detail-val" id="dl-status"><span class="st-pill st-new">Nouveau</span></div></div>
+    <div class="detail-row"><div class="detail-label">Téléphone</div><div class="detail-val" id="dl-tel">—</div></div>
+    <div class="detail-row"><div class="detail-label">Site web</div><div class="detail-val" id="dl-site">—</div></div>
+    <div class="detail-row"><div class="detail-label">Adresse</div><div class="detail-val" id="dl-addr">—</div></div>
+    <div class="detail-row"><div class="detail-label">Note Google</div><div class="detail-val" id="dl-rating">—</div></div>
+    <div class="detail-row"><div class="detail-label">Statut</div><div class="detail-val" id="dl-status">—</div></div>
     <div class="detail-actions">
-      <button class="da-btn da-email" onclick="showToast('Email envoyé à ce lead','#6366F1');closeModal('modal-lead')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        Envoyer email
-      </button>
-      <button class="da-btn da-tel" onclick="showToast('Appel initié...','#16A34A');closeModal('modal-lead')">
+      <button class="da-btn da-tel" id="dl-call-btn" onclick="callLead()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         Appeler
       </button>
-      <button class="da-btn da-status" id="dl-status-btn" onclick="changeStatus()">
+      <button class="da-btn da-site" id="dl-site-btn" onclick="visitSite()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Voir site
+      </button>
+      <button class="da-btn da-status" onclick="changeStatus()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-        Marquer contacté
+        Changer statut
       </button>
     </div>
   </div>
@@ -659,24 +616,23 @@ tbody tr:hover .row-actions{opacity:1}
       <div class="modal-title">Créer une campagne email</div>
       <button class="modal-close" onclick="closeModal('modal-campaign')">×</button>
     </div>
-    <div class="modal-field">
+    <div class="mf">
       <label>Nom de la campagne</label>
-      <input type="text" placeholder="ex: Plombiers Paris Mai 2026" id="camp-name">
+      <input type="text" id="camp-name" placeholder="ex: Plombiers Paris Mai 2026">
     </div>
-    <div class="modal-field">
+    <div class="mf">
       <label>Objet de l'email</label>
-      <input type="text" placeholder="ex: Gérez vos chantiers sans paperasse" id="camp-subject">
+      <input type="text" id="camp-subject" placeholder="ex: Gérez vos chantiers sans paperasse">
     </div>
-    <div class="modal-field">
+    <div class="mf">
       <label>Corps du message</label>
       <textarea id="camp-body" placeholder="Bonjour,&#10;&#10;J'ai découvert BatUp, un logiciel tout-en-un pensé pour les artisans BTP...&#10;&#10;Essai gratuit 30 jours sans carte bancaire.&#10;&#10;Cordialement"></textarea>
     </div>
-    <div class="modal-field">
+    <div class="mf">
       <label>Leads ciblés</label>
       <select>
-        <option>Tous les leads (24)</option>
-        <option>Leads avec email uniquement (14)</option>
-        <option>Nouveaux leads (18)</option>
+        <option id="camp-target-all">Tous les leads (0)</option>
+        <option>Nouveaux leads uniquement</option>
       </select>
     </div>
     <div class="modal-actions">
@@ -686,242 +642,435 @@ tbody tr:hover .row-actions{opacity:1}
   </div>
 </div>
 
-<!-- MODAL CREDITS -->
-<div class="modal-bg" id="modal-credits">
-  <div class="modal">
-    <div class="modal-head">
-      <div class="modal-title">Acheter des crédits</div>
-      <button class="modal-close" onclick="closeModal('modal-credits')">×</button>
-    </div>
-    <div style="display:grid;gap:10px;margin-bottom:16px">
-      <div style="border:1.5px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--ind)'" onmouseout="this.style.borderColor='var(--border)'" onclick="buyCredits(500,9)">
-        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:600">500 crédits</span><span style="font-size:16px;font-weight:700;color:var(--ind)">9 €</span></div>
-        <div style="font-size:12px;color:var(--muted);margin-top:3px">0,018€ / lead</div>
-      </div>
-      <div style="border:2px solid var(--ind);border-radius:10px;padding:14px;cursor:pointer;background:var(--ind-l)" onclick="buyCredits(2000,29)">
-        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:600">2 000 crédits</span><span style="font-size:16px;font-weight:700;color:var(--ind)">29 €</span></div>
-        <div style="font-size:12px;color:var(--ind);margin-top:3px;font-weight:500">Populaire · 0,0145€ / lead</div>
-      </div>
-      <div style="border:1.5px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--ind)'" onmouseout="this.style.borderColor='var(--border)'" onclick="buyCredits(10000,99)">
-        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:600">10 000 crédits</span><span style="font-size:16px;font-weight:700;color:var(--ind)">99 €</span></div>
-        <div style="font-size:12px;color:var(--muted);margin-top:3px">0,0099€ / lead — meilleur tarif</div>
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal('modal-credits')">Fermer</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast">
   <div class="toast-dot" id="toast-dot" style="background:#16A34A"></div>
-  <span id="toast-msg">Message</span>
+  <span id="toast-msg">—</span>
 </div>
 
 <script>
-var allLeads=[
-  {name:"Plomberie Dupont",sector:"Plomberie",email:"contact@plomberie-dupont.fr",tel:"01 42 33 44 55",site:"plomberie-dupont.fr",city:"Paris 11e",status:"new"},
-  {name:"Élec Hassan",sector:"Électricité",email:"",tel:"06 12 34 56 78",site:"elec-hassan.fr",city:"Paris 18e",status:"contact"},
-  {name:"Maçonnerie Lebrun",sector:"Maçonnerie",email:"lebrun.btp@gmail.com",tel:"01 55 66 77 88",site:"",city:"Boulogne",status:"client"},
-  {name:"Couverture Martin",sector:"Couverture",email:"martin@couverture-paris.fr",tel:"06 98 76 54 32",site:"couverture-paris.fr",city:"Vincennes",status:"new"},
-  {name:"Carrelage Benali",sector:"Carrelage",email:"",tel:"07 11 22 33 44",site:"benali-carrelage.com",city:"Montreuil",status:"new"},
-  {name:"Chauffage Petit",sector:"Chauffage",email:"contact@chauffage-petit.com",tel:"01 44 55 66 77",site:"chauffage-petit.com",city:"Paris 15e",status:"client"},
-  {name:"Menuiserie Rousseau",sector:"Menuiserie",email:"rousseau.menuiserie@yahoo.fr",tel:"06 55 44 33 22",site:"",city:"Ivry",status:"new"},
-  {name:"BTP Moreau",sector:"Gros œuvre",email:"moreau.btp@gmail.com",tel:"01 33 44 55 66",site:"btp-moreau.fr",city:"Pantin",status:"contact"},
-  {name:"Peinture Simon",sector:"Peinture",email:"",tel:"07 66 55 44 33",site:"simon-peinture.com",city:"Paris 20e",status:"new"},
-  {name:"Plomberie Garcia",sector:"Plomberie",email:"garcia.plomberie@orange.fr",tel:"06 77 88 99 00",site:"",city:"Aubervilliers",status:"new"},
-  {name:"Élec Durand",sector:"Électricité",email:"durand.elec@sfr.fr",tel:"01 22 33 44 55",site:"durand-electricite.fr",city:"Saint-Denis",status:"new"},
-  {name:"Couverture Blanc",sector:"Couverture",email:"",tel:"06 44 33 22 11",site:"",city:"Ivry",status:"contact"},
-  {name:"Plâtrerie Renard",sector:"Plâtrerie",email:"renard.platrerie@gmail.com",tel:"07 55 44 33 22",site:"platrerie-renard.fr",city:"Paris 13e",status:"new"},
-  {name:"BTP Faure",sector:"Gros œuvre",email:"faure.btp@orange.fr",tel:"01 66 77 88 99",site:"btp-faure.com",city:"Noisy-le-Sec",status:"new"},
-  {name:"Plomberie Mercier",sector:"Plomberie",email:"",tel:"06 33 22 11 00",site:"mercier-plomberie.fr",city:"Clichy",status:"new"},
-];
-var currentData=allLeads.slice();
-var currentPage=1;
-var perPage=8;
-var currentLead=null;
-var sortAsc=true;
+// =============================================
+// ÉTAT GLOBAL
+// =============================================
+var allLeads = [];
+var filteredLeads = [];
+var currentPage = 1;
+var perPage = 10;
+var currentLead = null;
+var history = [];
+var searchInProgress = false;
+var credits = 500;
 
-function renderTable(data,tbodyId){
-  var id=tbodyId||'tbody';
-  var tbody=document.getElementById(id);
-  tbody.innerHTML='';
-  if(!data||!data.length){
-    tbody.innerHTML='<tr><td colspan="9"><div class="nodata"><div class="nodata-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ind)" stroke-width="2" style="width:20px;height:20px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><div class="nodata-title">Aucun résultat</div><div class="nodata-sub">Lance une recherche ou change les filtres</div></div></td></tr>';
+// =============================================
+// GESTION CLÉ API
+// =============================================
+function getGoogleKey(){
+  var stored = localStorage.getItem('batup_google_key');
+  if(stored) return stored;
+  return GOOGLE_API_KEY;
+}
+
+function saveGoogleKey(){
+  var val = document.getElementById('input-google-key').value.trim();
+  if(!val){showToast('Entre une clé API valide','#DC2626');return;}
+  localStorage.setItem('batup_google_key', val);
+  GOOGLE_API_KEY = val;
+  showToast('Clé API Google sauvegardée','#16A34A');
+  document.getElementById('key-status').textContent = 'Clé sauvegardée localement.';
+  document.getElementById('key-status').style.color = 'var(--grn)';
+}
+
+function toggleKey(id, btn){
+  var el = document.getElementById(id);
+  if(el.type==='password'){el.type='text'; btn.textContent='Masquer';}
+  else{el.type='password'; btn.textContent='Afficher';}
+}
+
+// =============================================
+// RECHERCHE GOOGLE PLACES
+// =============================================
+var progInterval = null;
+var progVal = 0;
+
+function startSearch(){
+  if(searchInProgress) return;
+  var key = getGoogleKey();
+  if(!key || key.indexOf('REMPLACE') !== -1){
+    showError('Clé API Google manquante. Va dans Paramètres pour la configurer.');
     return;
   }
-  var start=(currentPage-1)*perPage;
-  var slice=id==='tbody'?data.slice(start,start+perPage):data;
-  slice.forEach(function(l,i){
-    var sc=l.status==='new'?'st-new':l.status==='contact'?'st-contact':'st-client';
-    var sl=l.status==='new'?'Nouveau':l.status==='contact'?'Contacté':'Client';
-    var em=l.email?'<span class="td-email">'+l.email+'</span>':'<span style="color:var(--subtle);font-size:12px">—</span>';
-    var si=l.site?'<a class="td-site" href="https://'+l.site+'" target="_blank">'+l.site+'</a>':'<span style="color:var(--subtle);font-size:12px">—</span>';
-    tbody.innerHTML+='<tr onclick="openLead('+i+',\''+id+'\')"><td onclick="event.stopPropagation()"><input type="checkbox"></td><td class="td-name">'+l.name+'</td><td><span class="sec-pill">'+l.sector+'</span></td><td>'+em+'</td><td class="td-phone">'+l.tel+'</td>'+(id==='tbody'?'<td>'+si+'</td>':'')+'<td style="color:var(--muted);font-size:12px">'+l.city+'</td><td><span class="st-pill '+sc+'">'+sl+'</span></td><td onclick="event.stopPropagation()"><div class="row-actions"><button class="ra" onclick="quickEmail(\''+l.email+'\')" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button><button class="ra" onclick="openLead('+i+',\''+id+'\')" title="Voir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td></tr>';
+  var metier = document.getElementById('f-metier').value;
+  var ville = document.getElementById('f-ville').value.trim();
+  var rayon = document.getElementById('f-rayon').value;
+  if(!ville){showError('Entre une ville.');return;}
+
+  searchInProgress = true;
+  hideError();
+  document.getElementById('btn-search').disabled = true;
+  document.getElementById('btn-search').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Recherche...';
+  document.getElementById('prog-wrap').classList.add('show');
+  progVal = 0;
+  setStep(0);
+  animProg(10, 'Connexion à Google Maps...');
+
+  // Geocode la ville d'abord
+  var geocodeUrl = 'https://maps.googleapis.com/maps/api/geocode/json?address=' + encodeURIComponent(ville + ' France') + '&key=' + key;
+
+  fetch(geocodeUrl)
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(!data.results || !data.results.length){
+        throw new Error('Ville introuvable : ' + ville);
+      }
+      var loc = data.results[0].geometry.location;
+      animProg(35, 'Extraction des fiches entreprises...');
+      setStep(1);
+      return searchPlaces(key, metier, loc.lat, loc.lng, rayon);
+    })
+    .then(function(places){
+      animProg(65, 'Récupération des détails...');
+      setStep(2);
+      return getPlaceDetails(key, places);
+    })
+    .then(function(leads){
+      animProg(100, 'Finalisation...');
+      setStep(3);
+      setTimeout(function(){
+        finishSearch(leads, metier, ville);
+      }, 400);
+    })
+    .catch(function(err){
+      endSearch();
+      showError('Erreur : ' + err.message + '. Vérifie ta clé API Google et que Places API est activée.');
+    });
+}
+
+function searchPlaces(key, metier, lat, lng, rayon){
+  var url = 'https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=' + lat + ',' + lng + '&radius=' + rayon + '&keyword=' + encodeURIComponent(metier) + '&language=fr&key=' + key;
+  // Proxy CORS
+  var proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(url);
+  return fetch(proxyUrl)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var data = JSON.parse(d.contents);
+      if(data.status === 'REQUEST_DENIED'){
+        throw new Error('Clé API refusée par Google. Vérifie que Places API est bien activée.');
+      }
+      if(data.status === 'ZERO_RESULTS' || !data.results){
+        return [];
+      }
+      return data.results || [];
+    });
+}
+
+function getPlaceDetails(key, places){
+  var promises = places.slice(0, 20).map(function(p){
+    var url = 'https://maps.googleapis.com/maps/api/place/details/json?place_id=' + p.place_id + '&fields=name,formatted_phone_number,website,formatted_address,rating,user_ratings_total,types&language=fr&key=' + key;
+    var proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(url);
+    return fetch(proxyUrl)
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        try {
+          var data = JSON.parse(d.contents);
+          var r = data.result || {};
+          return {
+            name: r.name || p.name || '—',
+            phone: r.formatted_phone_number || '',
+            site: r.website ? r.website.replace('https://','').replace('http://','').replace(/\/$/,'') : '',
+            siteRaw: r.website || '',
+            address: r.formatted_address || p.vicinity || '—',
+            rating: r.rating || null,
+            reviews: r.user_ratings_total || 0,
+            sector: getSector(r.types || p.types || []),
+            status: 'new',
+            place_id: p.place_id
+          };
+        } catch(e){ return null; }
+      })
+      .catch(function(){ return null; });
   });
-  if(id==='tbody'){
-    var total=data.length;
-    var s=start+1;
-    var e=Math.min(start+perPage,total);
-    document.getElementById('pag-info').textContent=s+'–'+e+' sur '+total+' résultats';
-    document.getElementById('res-count').textContent=total+' leads';
+  return Promise.all(promises).then(function(results){
+    return results.filter(function(r){ return r !== null; });
+  });
+}
+
+function getSector(types){
+  if(!types) return 'BTP';
+  var t = types.join(',').toLowerCase();
+  if(t.includes('plumber')) return 'Plomberie';
+  if(t.includes('electrician')) return 'Électricité';
+  if(t.includes('painter')) return 'Peinture';
+  if(t.includes('roofing')) return 'Couverture';
+  if(t.includes('carpenter')) return 'Menuiserie';
+  return 'BTP';
+}
+
+function finishSearch(leads, metier, ville){
+  endSearch();
+  allLeads = leads;
+  filteredLeads = leads.slice();
+  currentPage = 1;
+
+  // Stats
+  var emails = leads.filter(function(l){ return l.email; }).length;
+  var sites = leads.filter(function(l){ return l.site; }).length;
+  var ratings = leads.filter(function(l){ return l.rating; });
+  var avgRating = ratings.length ? (ratings.reduce(function(a,b){ return a+(b.rating||0); },0)/ratings.length).toFixed(1) : '—';
+
+  document.getElementById('stat-total').textContent = leads.length;
+  document.getElementById('stat-emails').textContent = emails;
+  document.getElementById('stat-email-pct').textContent = leads.length ? Math.round(emails/leads.length*100)+'% de taux' : '—';
+  document.getElementById('stat-sites').textContent = sites;
+  document.getElementById('stat-site-pct').textContent = leads.length ? Math.round(sites/leads.length*100)+'% de taux' : '—';
+  document.getElementById('stat-rating').textContent = avgRating;
+
+  document.getElementById('sb-leads-count').textContent = allLeads.length;
+  document.getElementById('all-leads-count').textContent = allLeads.length;
+
+  credits = Math.max(0, credits - leads.length);
+  document.getElementById('tb-credits-val').textContent = credits;
+  document.getElementById('sb-credits').textContent = credits + ' crédits';
+
+  // Historique
+  history.unshift({
+    query: metier + ' — ' + ville,
+    count: leads.length,
+    sites: sites,
+    date: new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'})
+  });
+  renderHistory();
+
+  renderTable(filteredLeads, 'tbody');
+  renderTable(allLeads, 'tbody2');
+  document.getElementById('camp-target-all').textContent = 'Tous les leads (' + leads.length + ')';
+
+  if(leads.length === 0){
+    showToast('Aucun résultat pour cette recherche','#D97706');
+  } else {
+    showToast(leads.length + ' leads trouvés — ' + metier + ' à ' + ville, '#16A34A');
+  }
+}
+
+function endSearch(){
+  searchInProgress = false;
+  if(progInterval) clearInterval(progInterval);
+  document.getElementById('btn-search').disabled = false;
+  document.getElementById('btn-search').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> Lancer';
+  setTimeout(function(){ document.getElementById('prog-wrap').classList.remove('show'); }, 500);
+}
+
+function animProg(target, label){
+  if(progInterval) clearInterval(progInterval);
+  document.getElementById('prog-label').textContent = label;
+  progInterval = setInterval(function(){
+    if(progVal >= target){ clearInterval(progInterval); return; }
+    progVal += 2;
+    document.getElementById('prog-fill').style.width = progVal + '%';
+    document.getElementById('prog-pct').textContent = progVal + '%';
+  }, 30);
+}
+
+function setStep(idx){
+  var steps = ['ps-1','ps-2','ps-3','ps-4'];
+  steps.forEach(function(s,i){
+    var el = document.getElementById(s);
+    if(i < idx) el.className = 'prog-step done';
+    else if(i === idx) el.className = 'prog-step current';
+    else el.className = 'prog-step';
+  });
+}
+
+function showError(msg){
+  var el = document.getElementById('error-box');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function hideError(){
+  document.getElementById('error-box').classList.remove('show');
+}
+
+// =============================================
+// RENDU TABLE
+// =============================================
+function renderTable(data, tbodyId){
+  var tbody = document.getElementById(tbodyId);
+  tbody.innerHTML = '';
+  if(!data || !data.length){
+    tbody.innerHTML = '<tr><td colspan="9"><div class="nodata"><div class="nodata-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ind)" stroke-width="2" style="width:20px;height:20px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><div class="nodata-title">Aucun lead</div><div class="nodata-sub">Lance une recherche pour extraire des entreprises BTP</div></div></td></tr>';
+    document.getElementById(tbodyId==='tbody'?'res-count':'all-leads-count').textContent = '0 leads';
+    return;
+  }
+
+  var start = tbodyId==='tbody' ? (currentPage-1)*perPage : 0;
+  var end = tbodyId==='tbody' ? Math.min(start+perPage, data.length) : data.length;
+  var slice = tbodyId==='tbody' ? data.slice(start, end) : data;
+
+  slice.forEach(function(l, i){
+    var realIdx = tbodyId==='tbody' ? start+i : i;
+    var sc = l.status==='new'?'st-new':l.status==='contact'?'st-contact':'st-client';
+    var sl = l.status==='new'?'Nouveau':l.status==='contact'?'Contacté':'Client';
+    var ph = l.phone ? l.phone : '<span style="color:var(--subtle)">—</span>';
+    var si = l.site ? '<a class="td-site" href="'+l.siteRaw+'" target="_blank" onclick="event.stopPropagation()">'+l.site.substring(0,25)+(l.site.length>25?'...':'')+'</a>' : '<span style="color:var(--subtle)">—</span>';
+    var rt = l.rating ? '<span class="stars">★</span> '+l.rating+' <span style="color:var(--subtle);font-size:11px">('+l.reviews+')</span>' : '—';
+    var addr = l.address ? l.address.substring(0,30)+(l.address.length>30?'...':'') : '—';
+    tbody.innerHTML += '<tr onclick="openLead('+realIdx+',\''+tbodyId+'\')"><td onclick="event.stopPropagation()"><input type="checkbox"></td><td class="td-name">'+l.name+'</td><td><span class="sec-pill">'+l.sector+'</span></td><td class="td-phone">'+ph+'</td>'+(tbodyId==='tbody'?'<td>'+si+'</td>':'')+'<td style="font-size:12px;color:var(--muted)">'+addr+'</td><td style="font-size:12px;white-space:nowrap">'+rt+'</td><td><span class="st-pill '+sc+'">'+sl+'</span></td><td onclick="event.stopPropagation()"><div class="row-actions"><button class="ra" onclick="callLeadDirect(\''+l.phone+'\')" title="Appeler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="ra" onclick="openLead('+realIdx+',\''+tbodyId+'\')" title="Détail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td></tr>';
+  });
+
+  if(tbodyId==='tbody'){
+    document.getElementById('res-count').textContent = data.length + ' leads';
+    document.getElementById('pag-info').textContent = (start+1)+'–'+end+' sur '+data.length+' résultats';
     renderPag(data);
+  } else {
+    document.getElementById('all-leads-count').textContent = data.length + ' leads';
+    document.getElementById('pag-info2').textContent = data.length + ' leads au total';
   }
 }
 
 function renderPag(data){
-  var total=Math.ceil(data.length/perPage);
-  var c=document.getElementById('pag-btns');
-  c.innerHTML='';
-  var prev=document.createElement('button');
-  prev.className='pb';prev.textContent='←';
-  prev.onclick=function(){if(currentPage>1){currentPage--;renderTable(currentData);}};
+  var total = Math.ceil(data.length/perPage);
+  var c = document.getElementById('pag-btns');
+  c.innerHTML = '';
+  var prev = document.createElement('button');
+  prev.className='pb'; prev.textContent='←';
+  prev.onclick=function(){ if(currentPage>1){currentPage--;renderTable(filteredLeads,'tbody');} };
   c.appendChild(prev);
   for(var i=1;i<=total;i++){
     var b=document.createElement('button');
     b.className='pb'+(i===currentPage?' active':'');
     b.textContent=i;
-    b.onclick=(function(p){return function(){currentPage=p;renderTable(currentData);}})(i);
+    b.onclick=(function(p){return function(){currentPage=p;renderTable(filteredLeads,'tbody');};})(i);
     c.appendChild(b);
   }
   var next=document.createElement('button');
-  next.className='pb';next.textContent='→';
-  next.onclick=function(){if(currentPage<total){currentPage++;renderTable(currentData);}};
+  next.className='pb'; next.textContent='→';
+  next.onclick=function(){ if(currentPage<total){currentPage++;renderTable(filteredLeads,'tbody');} };
   c.appendChild(next);
 }
 
-function filterBy(type,btn){
-  document.querySelectorAll('.fbar .fb').forEach(function(b){b.classList.remove('active')});
-  if(btn)btn.classList.add('active');
+function filterBy(type, btn){
+  document.querySelectorAll('#page-search .fbar .fb').forEach(function(b){b.classList.remove('active')});
+  if(btn) btn.classList.add('active');
   currentPage=1;
-  if(type==='all')currentData=allLeads.slice();
-  else if(type==='email')currentData=allLeads.filter(function(l){return l.email});
-  else currentData=allLeads.filter(function(l){return l.status===type});
-  renderTable(currentData);
-  renderTable(currentData,'tbody2');
+  if(type==='all') filteredLeads=allLeads.slice();
+  else if(type==='email') filteredLeads=allLeads.filter(function(l){return l.email;});
+  else if(type==='site') filteredLeads=allLeads.filter(function(l){return l.site;});
+  else if(type==='phone') filteredLeads=allLeads.filter(function(l){return l.phone;});
+  renderTable(filteredLeads,'tbody');
 }
 
-function sortTable(key){
-  sortAsc=!sortAsc;
-  currentData.sort(function(a,b){
-    return sortAsc?a[key].localeCompare(b[key]):b[key].localeCompare(a[key]);
-  });
-  renderTable(currentData);
+function filterBy2(type, btn){
+  document.querySelectorAll('#page-leads .fbar .fb').forEach(function(b){b.classList.remove('active')});
+  if(btn) btn.classList.add('active');
+  var data;
+  if(type==='all') data=allLeads.slice();
+  else data=allLeads.filter(function(l){return l.status===type;});
+  renderTable(data,'tbody2');
 }
 
 function selectAll(cb){
   var tbody=cb.closest('table').querySelector('tbody');
   tbody.querySelectorAll('input[type=checkbox]').forEach(function(c){c.checked=cb.checked});
-  if(cb.checked)showToast(allLeads.length+' leads sélectionnés','#6366F1');
+  if(cb.checked && allLeads.length) showToast(allLeads.length+' leads sélectionnés','#6366F1');
 }
 
-function openLead(idx,tbodyId){
-  var data=tbodyId==='tbody2'?allLeads:currentData;
-  var real=tbodyId==='tbody'?(currentPage-1)*perPage+idx:idx;
-  var l=data[real]||data[idx];
-  if(!l)return;
-  currentLead=l;
-  document.getElementById('dl-avatar').textContent=l.name.slice(0,2).toUpperCase();
-  document.getElementById('dl-name').textContent=l.name;
-  document.getElementById('dl-sector').textContent=l.sector+' · '+l.city;
-  document.getElementById('dl-email').innerHTML=l.email?'<a href="mailto:'+l.email+'">'+l.email+'</a>':'<span style="color:var(--subtle)">Non trouvé</span>';
-  document.getElementById('dl-tel').textContent=l.tel;
-  document.getElementById('dl-site').innerHTML=l.site?'<a href="https://'+l.site+'" target="_blank">'+l.site+'</a>':'<span style="color:var(--subtle)">—</span>';
-  document.getElementById('dl-city').textContent=l.city;
+// =============================================
+// DÉTAIL LEAD
+// =============================================
+function openLead(idx, tbodyId){
+  var data = tbodyId==='tbody2' ? allLeads : filteredLeads;
+  var l = data[idx];
+  if(!l) return;
+  currentLead = {lead: l, idx: idx, source: tbodyId};
+  document.getElementById('dl-avatar').textContent = l.name.slice(0,2).toUpperCase();
+  document.getElementById('dl-name').textContent = l.name;
+  document.getElementById('dl-sub').textContent = l.sector + ' · ' + l.address.substring(0,40);
+  document.getElementById('dl-tel').textContent = l.phone || '—';
+  document.getElementById('dl-site').innerHTML = l.siteRaw ? '<a href="'+l.siteRaw+'" target="_blank">'+l.site+'</a>' : '—';
+  document.getElementById('dl-addr').textContent = l.address || '—';
+  document.getElementById('dl-rating').innerHTML = l.rating ? '<span class="stars">★</span> '+l.rating+'/5 ('+l.reviews+' avis)' : '—';
   var sc=l.status==='new'?'st-new':l.status==='contact'?'st-contact':'st-client';
   var sl=l.status==='new'?'Nouveau':l.status==='contact'?'Contacté':'Client';
-  document.getElementById('dl-status').innerHTML='<span class="st-pill '+sc+'">'+sl+'</span>';
+  document.getElementById('dl-status').innerHTML = '<span class="st-pill '+sc+'">'+sl+'</span>';
   openModal('modal-lead');
 }
 
+function callLead(){
+  if(!currentLead) return;
+  var phone = currentLead.lead.phone;
+  if(!phone){showToast('Pas de téléphone pour ce lead','#D97706');return;}
+  window.open('tel:'+phone.replace(/\s/g,''));
+  showToast('Appel vers '+phone,'#16A34A');
+}
+
+function callLeadDirect(phone){
+  if(!phone){showToast('Pas de téléphone','#D97706');return;}
+  window.open('tel:'+phone.replace(/\s/g,''));
+  showToast('Appel vers '+phone,'#16A34A');
+}
+
+function visitSite(){
+  if(!currentLead || !currentLead.lead.siteRaw){showToast('Pas de site web pour ce lead','#D97706');return;}
+  window.open(currentLead.lead.siteRaw,'_blank');
+}
+
 function changeStatus(){
-  if(!currentLead)return;
-  currentLead.status=currentLead.status==='new'?'contact':currentLead.status==='contact'?'client':'new';
-  showToast('Statut mis à jour : '+currentLead.status,'#16A34A');
-  renderTable(currentData);
+  if(!currentLead) return;
+  var l = currentLead.lead;
+  l.status = l.status==='new'?'contact':l.status==='contact'?'client':'new';
+  var sl = l.status==='new'?'Nouveau':l.status==='contact'?'Contacté':'Client';
+  showToast('Statut → '+sl,'#16A34A');
+  renderTable(filteredLeads,'tbody');
+  renderTable(allLeads,'tbody2');
   closeModal('modal-lead');
 }
 
-function quickEmail(email){
-  if(!email){showToast('Aucun email pour ce lead','#D97706');return;}
-  showToast('Email préparé pour '+email,'#6366F1');
-}
-
-var searchInt=null;var sp=0;
-var steps=[
-  {id:'ps-1',msg:'Connexion à Google Maps...'},
-  {id:'ps-2',msg:'Extraction des fiches...'},
-  {id:'ps-3',msg:'Analyse des sites web...'},
-  {id:'ps-4',msg:'Récupération des emails...'},
-  {id:'ps-5',msg:'Finalisation...'}
-];
-
-function startSearch(){
-  var btn=document.getElementById('btn-search');
-  var pw=document.getElementById('prog-wrap');
-  btn.style.opacity='.6';btn.style.pointerEvents='none';
-  btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> En cours...';
-  pw.classList.add('show');
-  sp=0;
-  steps.forEach(function(s){document.getElementById(s.id).className='prog-step'});
-  document.getElementById('prog-fill').style.width='0%';
-  document.getElementById('prog-pct').textContent='0%';
-  document.getElementById('prog-label').textContent=steps[0].msg;
-  document.getElementById('ps-1').className='prog-step current';
-  if(searchInt)clearInterval(searchInt);
-  searchInt=setInterval(function(){
-    sp+=Math.random()*6+3;
-    if(sp>100)sp=100;
-    document.getElementById('prog-fill').style.width=sp+'%';
-    document.getElementById('prog-pct').textContent=Math.round(sp)+'%';
-    var si=Math.min(4,Math.floor(sp/20));
-    steps.forEach(function(s,i){
-      var el=document.getElementById(s.id);
-      if(i<si)el.className='prog-step done';
-      else if(i===si){el.className='prog-step current';document.getElementById('prog-label').textContent=s.msg;}
-      else el.className='prog-step';
-    });
-    if(sp>=100){
-      clearInterval(searchInt);
-      setTimeout(function(){
-        pw.classList.remove('show');
-        btn.style.opacity='1';btn.style.pointerEvents='';
-        btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> Lancer';
-        currentData=allLeads.slice();
-        currentPage=1;
-        renderTable(currentData);
-        var m=document.getElementById('f-metier').value;
-        var v=document.getElementById('f-ville').value;
-        showToast('24 leads trouvés — '+m+' à '+v,'#16A34A');
-        var t=parseInt(document.getElementById('s-total').textContent.replace(/\s/g,''));
-        document.getElementById('s-total').textContent=(t+24).toLocaleString('fr-FR');
-        document.getElementById('s-emails').textContent=Math.floor((t+24)*0.59);
-      },300);
-    }
-  },150);
-}
-
+// =============================================
+// EXPORT CSV
+// =============================================
 function exportCSV(){
-  var rows=[['Entreprise','Secteur','Email','Téléphone','Site','Ville','Statut']];
-  currentData.forEach(function(l){rows.push([l.name,l.sector,l.email,l.tel,l.site,l.city,l.status])});
-  var csv=rows.map(function(r){return r.map(function(c){return'"'+(c||'')+'"'}).join(',')}).join('\r\n');
+  if(!allLeads.length){showToast('Aucun lead à exporter','#D97706');return;}
+  var rows=[['Entreprise','Secteur','Téléphone','Site web','Adresse','Note Google','Avis','Statut']];
+  allLeads.forEach(function(l){
+    rows.push([l.name,l.sector,l.phone,l.siteRaw,l.address,l.rating||'',l.reviews,l.status]);
+  });
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+(c||'')+'"';}).join(',');}).join('\r\n');
   var a=document.createElement('a');
   a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
   a.download='batup-leads-'+new Date().toISOString().slice(0,10)+'.csv';
   a.click();
-  showToast(currentData.length+' leads exportés en CSV','#16A34A');
+  showToast(allLeads.length+' leads exportés en CSV','#16A34A');
 }
 
+// =============================================
+// CAMPAGNE
+// =============================================
 function launchCampaign(){
   var name=document.getElementById('camp-name').value||'Campagne sans titre';
   closeModal('modal-campaign');
-  showToast('Campagne "'+name+'" lancée avec succès','#6366F1');
+  showToast('Campagne "'+name+'" créée — '+allLeads.length+' leads ciblés','#6366F1');
 }
 
-function openModal(id){document.getElementById(id).classList.add('open')}
-function closeModal(id){document.getElementById(id).classList.remove('open')}
+// =============================================
+// HISTORIQUE
+// =============================================
+function renderHistory(){
+  var el = document.getElementById('hist-list');
+  if(!history.length){
+    el.innerHTML='<div style="padding:40px;text-align:center;color:var(--muted);font-size:13px">Aucune recherche effectuée.</div>';
+    return;
+  }
+  el.innerHTML='';
+  history.forEach(function(h){
+    el.innerHTML+='<div class="hist-item" onclick="showToast(\''+h.query+' — '+h.count+' leads\',\'#6366F1\')"><div class="hist-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><div class="hist-info"><div class="hist-title">'+h.query+'</div><div class="hist-sub">'+h.count+' leads · '+h.sites+' sites web</div></div><div class="hist-right"><div class="hist-count">'+h.count+' leads</div><div class="hist-date">'+h.date+'</div></div></div>';
+  });
+}
+
+// =============================================
+// UI HELPERS
+// =============================================
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
 document.querySelectorAll('.modal-bg').forEach(function(m){
-  m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('open')});
+  m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('open');});
 });
 
 var toastT=null;
@@ -931,52 +1080,41 @@ function showToast(msg,color){
   document.getElementById('toast-dot').style.background=color||'#16A34A';
   t.classList.add('show');
   if(toastT)clearTimeout(toastT);
-  toastT=setTimeout(function(){t.classList.remove('show')},3000);
+  toastT=setTimeout(function(){t.classList.remove('show');},3500);
 }
 
+var pageTitles={'page-search':'Recherche de leads BTP','page-leads':'Mes leads','page-camp':'Campagnes email','page-hist':'Historique','page-settings':'Paramètres'};
 function goTo(pageId,btn){
-  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
   document.getElementById(pageId).classList.add('active');
-  document.querySelectorAll('.sb-item').forEach(function(b){b.classList.remove('active')});
+  document.querySelectorAll('.sb-item').forEach(function(b){b.classList.remove('active');});
   if(btn)btn.classList.add('active');
-  var titles={'page-search':'Recherche de leads BTP','page-leads':'Mes leads','page-camp':'Campagnes email','page-hist':'Historique','page-stats':'Statistiques','page-settings':'Paramètres'};
   var tb=document.getElementById('tb-title');
-  if(tb)tb.textContent=titles[pageId]||'';
-  if(pageId==='page-leads'){renderTable(allLeads,'tbody2');}
-  if(pageId==='page-stats'){renderCharts();}
+  if(tb)tb.textContent=pageTitles[pageId]||'';
+  if(pageId==='page-leads') renderTable(allLeads,'tbody2');
   closeSB();
 }
 
-function renderCharts(){
-  var data=[{label:'Plomberie',pct:32},{label:'Électricité',pct:24},{label:'Maçonnerie',pct:18},{label:'Couverture',pct:12},{label:'Autres',pct:14}];
-  var h='';
-  data.forEach(function(d){
-    h+='<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="font-size:12px;color:var(--muted);min-width:90px">'+d.label+'</div><div style="flex:1;background:var(--gray);border-radius:4px;height:10px;overflow:hidden"><div style="background:var(--ind);width:'+d.pct+'%;height:100%;border-radius:4px"></div></div><div style="font-size:12px;font-weight:600;color:var(--text);min-width:35px;text-align:right">'+d.pct+'%</div></div>';
-  });
-  document.getElementById('chart-bars').innerHTML=h;
-}
-
-function toggleKey(id,btn){
-  var el=document.getElementById(id);
-  if(el.type==='password'){el.type='text';btn.textContent='Masquer';}
-  else{el.type='password';btn.textContent='Afficher';}
-}
-
 function toggleSwitch(id){
-  var t=document.getElementById(id);
-  t.classList.toggle('on');
+  document.getElementById(id).classList.toggle('on');
   showToast('Préférence mise à jour','#16A34A');
 }
 
-function buyCredits(nb,price){
-  closeModal('modal-credits');
-  showToast(nb.toLocaleString('fr-FR')+' crédits achetés pour '+price+'€','#6366F1');
+function openSB(){document.getElementById('sidebar').classList.add('open');document.getElementById('mob-overlay').classList.add('show');}
+function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('mob-overlay').classList.remove('show');}
+
+// Init
+document.getElementById('tb-credits-val').textContent = credits;
+document.getElementById('sb-credits').textContent = credits + ' crédits';
+var savedKey = localStorage.getItem('batup_google_key');
+if(savedKey){
+  GOOGLE_API_KEY = savedKey;
+  document.getElementById('input-google-key').value = savedKey;
+  document.getElementById('key-status').textContent = 'Clé sauvegardée.';
+  document.getElementById('key-status').style.color = 'var(--grn)';
 }
-
-function openSB(){document.getElementById('sidebar').classList.add('open');document.getElementById('mob-overlay').classList.add('show')}
-function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('mob-overlay').classList.remove('show')}
-
-renderTable(currentData);
+renderTable([],'tbody');
+renderTable([],'tbody2');
 </script>
 </body>
 </html>
