@@ -744,14 +744,39 @@ function startSearch(){
     });
 }
 
-function searchPlaces(key, metier, lat, lng, rayon){
-  var url = 'https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=' + lat + ',' + lng + '&radius=' + rayon + '&keyword=' + encodeURIComponent(metier) + '&language=fr&key=' + key;
-  // Proxy CORS
-  var proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(url);
-  return fetch(proxyUrl)
-    .then(function(r){ return r.json(); })
+function proxyFetch(url){
+  // Essaie corsproxy.io en premier, fallback sur allorigins
+  var proxies = [
+    'https://corsproxy.io/?' + encodeURIComponent(url),
+    'https://api.allorigins.win/get?url=' + encodeURIComponent(url)
+  ];
+  return fetch(proxies[0])
+    .then(function(r){
+      if(!r.ok) throw new Error('proxy1 fail');
+      return r.json();
+    })
     .then(function(d){
-      var data = JSON.parse(d.contents);
+      // corsproxy retourne directement le JSON, allorigins l'enveloppe dans {contents}
+      if(typeof d === 'string') return JSON.parse(d);
+      if(d && d.contents) return JSON.parse(d.contents);
+      return d;
+    })
+    .catch(function(){
+      // Fallback allorigins
+      return fetch(proxies[1])
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if(d && d.contents) return JSON.parse(d.contents);
+          return d;
+        });
+    });
+}
+
+function searchPlaces(key, metier, lat, lng, rayon){
+  // textsearch donne 20 résultats vs nearbysearch qui en donne peu
+  var url = 'https://maps.googleapis.com/maps/api/place/textsearch/json?query=' + encodeURIComponent(metier) + '&location=' + lat + ',' + lng + '&radius=' + rayon + '&language=fr&key=' + key;
+  return proxyFetch(url)
+    .then(function(data){
       if(data.status === 'REQUEST_DENIED'){
         throw new Error('Clé API refusée par Google. Vérifie que Places API est bien activée.');
       }
@@ -765,12 +790,9 @@ function searchPlaces(key, metier, lat, lng, rayon){
 function getPlaceDetails(key, places){
   var promises = places.slice(0, 20).map(function(p){
     var url = 'https://maps.googleapis.com/maps/api/place/details/json?place_id=' + p.place_id + '&fields=name,formatted_phone_number,website,formatted_address,rating,user_ratings_total,types&language=fr&key=' + key;
-    var proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(url);
-    return fetch(proxyUrl)
-      .then(function(r){ return r.json(); })
-      .then(function(d){
+    return proxyFetch(url)
+      .then(function(data){
         try {
-          var data = JSON.parse(d.contents);
           var r = data.result || {};
           return {
             name: r.name || p.name || '—',
