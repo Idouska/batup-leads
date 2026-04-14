@@ -75,7 +75,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sa
 /* SEARCH */
 .sp{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px}
 .sp-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:16px}
-.sp-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:12px;align-items:end}
 .fg{display:flex;flex-direction:column;gap:5px}
 .fg label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .fg input,.fg select{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);background:var(--surface);font-family:inherit;transition:border-color .15s;width:100%}
@@ -378,8 +378,22 @@ tbody tr:hover .row-actions{opacity:1}
             </select>
           </div>
           <div class="fg">
+            <label>Pays</label>
+            <select id="f-pays">
+              <option value="France">🇫🇷 France</option>
+              <option value="Belgique">🇧🇪 Belgique</option>
+              <option value="Suisse">🇨🇭 Suisse</option>
+              <option value="Maroc">🇲🇦 Maroc</option>
+              <option value="Tunisie">🇹🇳 Tunisie</option>
+              <option value="Algérie">🇩🇿 Algérie</option>
+              <option value="Canada">🇨🇦 Canada</option>
+              <option value="Luxembourg">🇱🇺 Luxembourg</option>
+            </select>
+          </div>
+          <div class="fg" style="position:relative">
             <label>Ville</label>
-            <input type="text" id="f-ville" value="Paris" placeholder="ex: Paris, Lyon, Marseille...">
+            <input type="text" id="f-ville" value="Paris" placeholder="ex: Paris, Lyon..." autocomplete="off" oninput="cityAutocomplete(this.value)" onblur="setTimeout(function(){document.getElementById('city-dropdown').style.display='none'},200)">
+            <div id="city-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #E5E7EB;border-radius:8px;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,.1);max-height:200px;overflow-y:auto;margin-top:2px"></div>
           </div>
           <div class="fg">
             <label>Rayon</label>
@@ -446,6 +460,7 @@ tbody tr:hover .row-actions{opacity:1}
                 <th><input type="checkbox" id="chk-all" onchange="selectAll(this)"></th>
                 <th>Entreprise</th>
                 <th>Secteur</th>
+                <th>Email</th>
                 <th>Téléphone</th>
                 <th>Site web</th>
                 <th>Adresse</th>
@@ -713,7 +728,7 @@ function startSearch(){
   animProg(10, 'Connexion à Google Maps...');
 
   // Geocode la ville d'abord
-  var geocodeUrl = 'https://maps.googleapis.com/maps/api/geocode/json?address=' + encodeURIComponent(ville + ' France') + '&key=' + key;
+  var pays = document.getElementById('f-pays').value; var geocodeUrl = 'https://maps.googleapis.com/maps/api/geocode/json?address=' + encodeURIComponent(ville + ' ' + pays) + '&key=' + key;
 
   fetch(geocodeUrl)
     .then(function(r){ return r.json(); })
@@ -910,6 +925,45 @@ function hideError(){
   document.getElementById('error-box').classList.remove('show');
 }
 
+
+// =============================================
+// AUTOCOMPLETE VILLE
+// =============================================
+var autocompleteTimeout = null;
+function cityAutocomplete(val){
+  var dd = document.getElementById('city-dropdown');
+  if(!val || val.length < 2){ dd.style.display='none'; return; }
+  if(autocompleteTimeout) clearTimeout(autocompleteTimeout);
+  autocompleteTimeout = setTimeout(function(){
+    var key = getGoogleKey();
+    var pays = document.getElementById('f-pays').value;
+    var url = 'https://maps.googleapis.com/maps/api/place/autocomplete/json?input=' + encodeURIComponent(val) + '&types=(cities)&language=fr&components=country:' + getCountryCode(pays) + '&key=' + key;
+    proxyFetch(url).then(function(data){
+      dd.innerHTML = '';
+      if(!data.predictions || !data.predictions.length){ dd.style.display='none'; return; }
+      data.predictions.slice(0,6).forEach(function(p){
+        var item = document.createElement('div');
+        item.style.cssText = 'padding:10px 14px;cursor:pointer;font-size:13px;color:#111827;border-bottom:1px solid #F3F4F6';
+        item.textContent = p.description;
+        item.onmouseover = function(){ this.style.background='#EEF2FF'; };
+        item.onmouseout = function(){ this.style.background=''; };
+        item.onclick = function(){
+          var cityName = p.description.split(',')[0].trim();
+          document.getElementById('f-ville').value = cityName;
+          dd.style.display='none';
+        };
+        dd.appendChild(item);
+      });
+      dd.style.display='block';
+    }).catch(function(){ dd.style.display='none'; });
+  }, 300);
+}
+
+function getCountryCode(pays){
+  var codes = {'France':'fr','Belgique':'be','Suisse':'ch','Maroc':'ma','Tunisie':'tn','Algérie':'dz','Canada':'ca','Luxembourg':'lu'};
+  return codes[pays] || 'fr';
+}
+
 // =============================================
 // RENDU TABLE
 // =============================================
@@ -917,7 +971,7 @@ function renderTable(data, tbodyId){
   var tbody = document.getElementById(tbodyId);
   tbody.innerHTML = '';
   if(!data || !data.length){
-    tbody.innerHTML = '<tr><td colspan="9"><div class="nodata"><div class="nodata-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ind)" stroke-width="2" style="width:20px;height:20px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><div class="nodata-title">Aucun lead</div><div class="nodata-sub">Lance une recherche pour extraire des entreprises BTP</div></div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10"><div class="nodata"><div class="nodata-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ind)" stroke-width="2" style="width:20px;height:20px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><div class="nodata-title">Aucun lead</div><div class="nodata-sub">Lance une recherche pour extraire des entreprises BTP</div></div></td></tr>';
     document.getElementById(tbodyId==='tbody'?'res-count':'all-leads-count').textContent = '0 leads';
     return;
   }
@@ -931,6 +985,7 @@ function renderTable(data, tbodyId){
     var sc = l.status==='new'?'st-new':l.status==='contact'?'st-contact':'st-client';
     var sl = l.status==='new'?'Nouveau':l.status==='contact'?'Contacté':'Client';
     var ph = l.phone ? l.phone : '<span style="color:var(--subtle)">—</span>';
+    var em = l.email ? '<a class="td-email" href="mailto:'+l.email+'" onclick="event.stopPropagation()">'+l.email+'</a>' : '<span style="color:var(--subtle);font-size:12px">—</span>';
     var si = l.site ? '<a class="td-site" href="'+l.siteRaw+'" target="_blank" onclick="event.stopPropagation()">'+l.site.substring(0,25)+(l.site.length>25?'...':'')+'</a>' : '<span style="color:var(--subtle)">—</span>';
     var rt = l.rating ? '<span class="stars">★</span> '+l.rating+' <span style="color:var(--subtle);font-size:11px">('+l.reviews+')</span>' : '—';
     var addr = l.address ? l.address.substring(0,30)+(l.address.length>30?'...':'') : '—';
